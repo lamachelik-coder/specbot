@@ -1,0 +1,6 @@
+Проверка сборки
+
+PASS: syntax, module imports, command schema, XP, transaction rollback, cooldowns. Commands: 61
+SUBCOMMANDS: setup: auto; ticket: panel, add, remove, rename, close, list, stats
+
+Проверено на Node.js 24. Синтаксис всех модулей, импорт, схема slash-команд и базовая логика SQLite проверены локально. Подключение к реальному Discord, права конкретного сервера, доставка ЛС, Ollama и размещение в Render не проверялись: нужны токен, сервер и настройки пользователя.

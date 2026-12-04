@@ -1,0 +1,18 @@
+import 'dotenv/config';
+import {REST,Routes,ActivityType} from 'discord.js';
+import {client,GUILD,backup,e,log} from './core.js';
+import {definitions,installRouter} from './router.js';
+import {all,run,now} from './db.js';
+import './moderation.js';
+import './panels.js';
+import './tickets.js';
+import {finishEvents} from './events.js';
+import {snapshot,installBackup,prune} from './backup.js';
+import {pruneGames} from './fun.js';
+if(!process.env.DISCORD_TOKEN||!process.env.CLIENT_ID||!GUILD)throw Error('Заполни DISCORD_TOKEN, CLIENT_ID и GUILD_ID в окружении.');
+installRouter();installBackup();
+client.once('clientReady',async()=>{try{const g=await client.guilds.fetch(GUILD);await g.channels.fetch();await g.roles.fetch();for(const c of g.channels.cache.values())snapshot(c);await new REST({version:'10'}).setToken(process.env.DISCORD_TOKEN).put(Routes.applicationGuildCommands(process.env.CLIENT_ID,GUILD),{body:definitions});client.user.setPresence({activities:[{name:'🎄 Снежный городок • /setup auto',type:ActivityType.Playing}],status:'online'});console.log(`Снежок ${client.user.tag} готов. Команд: ${definitions.length}. Архив сообщений: ${backup}`);await finishEvents();setInterval(()=>finishEvents().catch(console.error),15000);setInterval(()=>{try{prune();pruneGames();}catch(e){console.error(e);}},60000);}catch(err){console.error('Ошибка инициализации:',err);process.exitCode=1;client.destroy();}});
+client.on('error',console.error);
+process.on('unhandledRejection',err=>console.error('Необработанная ошибка:',err));
+for(const sig of ['SIGINT','SIGTERM'])process.on(sig,()=>{client.destroy();process.exit(0);});
+client.login(process.env.DISCORD_TOKEN).catch(err=>{console.error('Вход Discord:',err.message);process.exitCode=1;});
